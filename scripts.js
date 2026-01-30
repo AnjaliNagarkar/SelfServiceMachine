@@ -64,26 +64,35 @@ var products = [
     }
 ];
  
-const selfservicemachine={
-    data(){
-        return{
-            products : window.products
+const selfservicemachine = {
+  data() {
+    return {
+      products: JSON.parse(localStorage.getItem("products")) || window.products
+    };
+  },
+
+  methods: {
+    total: function () {
+      var total = 0;
+
+      this.products.forEach(function (item) {
+        if (item.active) {
+          total += item.price * item.quantity;
         }
-    },
-   methods : {
-    total: function(){
-        var total = 0 ;
+      });
 
-        this.products.forEach(function(item) {
-            if(item.active){
-                total += item.price*item.quantity;
-            }
-        });      
-
-        return total.toFixed(2);
-
+      return total.toFixed(2);
     }
-   }
+  },
+
+  watch: {
+    products: {
+      handler(newProducts) {
+        localStorage.setItem("products", JSON.stringify(newProducts));
+      },
+      deep: true
+    }
+  }
 };
 
-Vue.createApp(selfservicemachine).mount("#app")
+Vue.createApp(selfservicemachine).mount("#app");
